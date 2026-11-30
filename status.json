@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-30T15:47:54.428798Z",
- "generatedAtLocal": "Nov 30, 2026 9:47 AM CT",
+ "generatedAt": "2026-11-30T21:20:50.790467Z",
+ "generatedAtLocal": "Nov 30, 2026 3:20 PM CT",
  "version": 1,
  "tz": "America/Chicago",
  "tzAbbr": "CT",
@@ -76,8 +76,8 @@
    "name": "Grok Bot",
    "cluster": "build",
    "status": "recent",
-   "lastActiveAt": "2026-11-30T05:13:43.827000Z",
-   "msgs24h": 43
+   "lastActiveAt": "2026-11-30T18:54:06.527000Z",
+   "msgs24h": 64
   },
   {
    "id": "3ea47a4f",
@@ -108,8 +108,8 @@
    "name": "Planner",
    "cluster": "org",
    "status": "recent",
-   "lastActiveAt": "2026-11-30T01:57:57.349000Z",
-   "msgs24h": 22
+   "lastActiveAt": "2026-11-30T14:54:04.332000Z",
+   "msgs24h": 23
   },
   {
    "id": "5df80eb6",
@@ -123,17 +123,17 @@
    "id": "70503b6c",
    "name": "Hydraulics",
    "cluster": "eng",
-   "status": "idle",
-   "lastActiveAt": "2026-11-29T00:17:26.290000Z",
-   "msgs24h": 0
+   "status": "recent",
+   "lastActiveAt": "2026-11-30T18:54:00.022000Z",
+   "msgs24h": 20
   },
   {
    "id": "76f346bc",
    "name": "SWP3 and Games",
    "cluster": "eng",
-   "status": "idle",
-   "lastActiveAt": "2026-11-03T16:16:07.029000Z",
-   "msgs24h": 0
+   "status": "busy",
+   "lastActiveAt": "2026-11-30T21:18:00.290000Z",
+   "msgs24h": 4
   },
   {
    "id": "82c32f30",
@@ -150,6 +150,14 @@
    "status": "idle",
    "lastActiveAt": "2026-11-24T14:54:46.866000Z",
    "msgs24h": 0
+  },
+  {
+   "id": "8d2dbd64",
+   "name": "Genios",
+   "cluster": "other",
+   "status": "recent",
+   "lastActiveAt": "2026-11-30T18:50:16.645000Z",
+   "msgs24h": 3
   },
   {
    "id": "8db6b279",
@@ -171,9 +179,9 @@
    "id": "a021a3c4",
    "name": "Diseño De Apartamentos",
    "cluster": "prop",
-   "status": "recent",
-   "lastActiveAt": "2026-11-30T04:25:14.919000Z",
-   "msgs24h": 59
+   "status": "busy",
+   "lastActiveAt": "2026-11-30T21:20:07.704000Z",
+   "msgs24h": 57
   },
   {
    "id": "a7594d16",
@@ -221,21 +229,91 @@
    "cluster": "prop",
    "status": "recent",
    "lastActiveAt": "2026-11-30T03:47:18.984000Z",
-   "msgs24h": 13
+   "msgs24h": 4
   },
   {
    "id": "f7cd3121",
    "name": "Live Bot Map",
    "cluster": "build",
-   "status": "idle",
-   "lastActiveAt": null,
-   "msgs24h": 0
+   "status": "busy",
+   "lastActiveAt": "2026-11-30T21:11:25.929000Z",
+   "msgs24h": 17
   }
  ],
  "events": [
   {
+   "bot": "a021a3c4",
+   "t": "2026-11-30T21:20:07.704000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "76f346bc",
+   "t": "2026-11-30T21:18:00.290000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "f7cd3121",
+   "t": "2026-11-30T21:11:25.929000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "a021a3c4",
+   "t": "2026-11-30T20:59:09.343000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "a021a3c4",
+   "t": "2026-11-30T19:59:48.370000Z",
+   "label": "was active"
+  },
+  {
    "bot": "3dc37fc2",
-   "t": "2026-11-30T05:13:43.827000Z",
+   "t": "2026-11-30T18:54:06.527000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "70503b6c",
+   "t": "2026-11-30T18:54:00.022000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "8d2dbd64",
+   "t": "2026-11-30T18:50:16.645000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "a021a3c4",
+   "t": "2026-11-30T18:43:59.920000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "f7cd3121",
+   "t": "2026-11-30T15:53:41.067000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "3dc37fc2",
+   "t": "2026-11-30T15:50:44.743000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "539f0ae6",
+   "t": "2026-11-30T14:54:04.332000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "3dc37fc2",
+   "t": "2026-11-30T13:16:27.131000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "3dc37fc2",
+   "t": "2026-11-30T12:41:13.112000Z",
+   "label": "was active"
+  },
+  {
+   "bot": "3dc37fc2",
+   "t": "2026-11-30T05:27:40.592000Z",
    "label": "was active"
   },
   {
@@ -291,51 +369,6 @@
   {
    "bot": "a021a3c4",
    "t": "2026-11-29T21:33:35.017000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "ede287fc",
-   "t": "2026-11-29T20:24:00.458000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T20:20:47.849000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "ede287fc",
-   "t": "2026-11-29T19:59:58.719000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T19:59:15.800000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "3dc37fc2",
-   "t": "2026-11-29T19:42:49.682000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T18:46:17.987000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T17:10:33.608000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T16:31:15.062000Z",
-   "label": "was active"
-  },
-  {
-   "bot": "a021a3c4",
-   "t": "2026-11-29T15:53:23.776000Z",
    "label": "was active"
   }
  ],

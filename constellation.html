@@ -1,9 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Constellation · Luis's bot map</title><link rel="stylesheet" href="style.css"></head><body>
-<header><h1>🛰️ Luis's bots</h1><nav><a href="./" >Map</a><a href="list.html" >List</a><a href="constellation.html" class="on">Constellation</a></nav>
-<span id="badge" class="badge">…</span><span id="updated" class="meta"></span><input id="q" type="search" placeholder="Search bots…" aria-label="Search bots"></header>
+<meta name="theme-color" content="#0b1020">
+<title>Constellation · Luis's bot map</title><link rel="stylesheet" href="style.css"></head><body class="app">
+<header><h1>🛰️ Luis's bots</h1><span id="badge" class="badge">…</span>
+<div class="row2"><nav><a href="./" >Map</a><a href="list.html" >List</a><a href="constellation.html" class="on" aria-current="page">Stars</a></nav><span id="updated" class="meta"></span></div>
+<button id="qbtn" aria-label="Search bots" aria-expanded="false">🔍</button>
+<input id="q" type="search" placeholder="Search bots…" aria-label="Search bots" autocomplete="off"></header>
 <div id="legend" class="legend"></div>
 <div id="stage"><canvas id="cv" aria-label="Bot constellation"></canvas><div id="tip" class="tip"></div></div>
 <div class="ticker"><div id="track" class="track"></div></div>
@@ -11,19 +14,33 @@
 <script>
 (function(){
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d'), tip=document.getElementById('tip');
-let D=null, stars=[], bg=[], W=0, H=0, dpr=1;
+const touch=matchMedia('(pointer:coarse)').matches;
+let D=null, stars=[], bg=[], W=0, H=0, dpr=1, sel=null, focus=null;
+const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 function layout(){
   dpr=devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
   bg=Array.from({length:Math.round(W*H/2500)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1,p:Math.random()*6}));
   if(!D) return; stars=[];
-  const cl=D.clusters.filter(c=>D.bots.some(b=>b.cluster===c.id)), cols=Math.ceil(Math.sqrt(cl.length*W/H)), rows=Math.ceil(cl.length/cols);
+  const cl=D.clusters.filter(c=>D.bots.some(b=>b.cluster===c.id)), cols=Math.max(1,Math.round(Math.sqrt(cl.length*W/H))), rows=Math.ceil(cl.length/cols);
   cl.forEach((c,i)=>{
-    const gx=(i%cols+.5)*W/cols, gy=(Math.floor(i/cols)+.5)*H/rows, rad=Math.min(W/cols,H/rows)*.3;
+    const cw=W/cols, ch=H/rows, gx=(i%cols+.5)*cw, gy=(Math.floor(i/cols)+.5)*ch+8, rad=Math.min(cw*.36,ch*.3);
     const bots=D.bots.filter(b=>b.cluster===c.id);
-    bots.forEach((b,j)=>{let h=0;for(const ch of b.id)h=(h*31+ch.charCodeAt(0))>>>0;
+    bots.forEach((b,j)=>{let h=0;for(const chh of b.id)h=(h*31+chh.charCodeAt(0))>>>0;
       const a=j*2.399+((h%100)/100), rr=rad*(.35+.65*Math.sqrt((j+1)/bots.length));
-      stars.push({b,c,x:gx+rr*Math.cos(a),y:gy+rr*Math.sin(a),gx,gy});});
-    stars.push({hub:true,c,x:gx,y:gy-rad-14});
+      stars.push({b,c,x:gx+rr*Math.cos(a),y:gy+rr*Math.sin(a)});});
+    stars.push({hub:true,c,x:gx,y:Math.max(16,gy-rad-12)});
+  });
+  // label placement once per layout: no overlaps, active bots first
+  ctx.font='11px system-ui'; const placed=[];
+  ctx.font='600 12px system-ui';
+  stars.filter(s=>s.hub).forEach(s=>{ const w=ctx.measureText(s.c.name).width; s.x=Math.min(Math.max(s.x,w/2+4),W-w/2-4); placed.push([s.x-w/2,s.y-12,s.x+w/2,s.y+3]); });
+  ctx.font='11px system-ui';
+  const pri={busy:0,recent:1,idle:2};
+  stars.filter(s=>!s.hub).sort((a,b)=>pri[a.b.status]-pri[b.b.status]).forEach(s=>{
+    const w=ctx.measureText(s.b.name).width; s.show=false;
+    for(const [lx,ly] of [[s.x,s.y-12],[s.x,s.y+20],[s.x+8+w/2,s.y+4],[s.x-8-w/2,s.y+4]]){
+      const b=[lx-w/2-2,ly-10,lx+w/2+2,ly+3]; if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2) continue;
+      if(placed.some(p=>hit(p,b))) continue; placed.push(b); s.lx=lx; s.ly=ly; s.show=true; break; }
   });
 }
 function draw(now){
@@ -31,27 +48,34 @@ function draw(now){
   for(const s of bg){ctx.globalAlpha=.3+.3*Math.sin(t+s.p);ctx.fillStyle='#cbd5e1';ctx.fillRect(s.x,s.y,s.r,s.r);}
   ctx.globalAlpha=1;
   const by={}; for(const s of stars) if(!s.hub)(by[s.c.id]=by[s.c.id]||[]).push(s);
-  for(const k in by){const a=by[k]; ctx.strokeStyle=a[0].c.color; ctx.globalAlpha=.25; ctx.beginPath();
+  for(const k in by){const a=by[k]; ctx.strokeStyle=a[0].c.color; ctx.globalAlpha=focus&&focus!==k?.08:.25; ctx.beginPath();
     a.forEach((s,i)=>{const n=a[(i+1)%a.length]; ctx.moveTo(s.x,s.y); ctx.lineTo(n.x,n.y);}); ctx.stroke();}
-  ctx.font='600 12px system-ui'; ctx.textAlign='center';
+  ctx.textAlign='center';
   for(const s of stars){
-    if(s.hub){ctx.globalAlpha=.9;ctx.fillStyle=s.c.color;ctx.fillText(s.c.name,s.x,s.y);continue;}
-    const dim=q&&!s.b.name.toLowerCase().includes(q), st=s.b.status;
+    const fade=focus&&focus!==s.c.id;
+    if(s.hub){ctx.font='600 12px system-ui';ctx.globalAlpha=fade?.3:.95;ctx.fillStyle=s.c.color;ctx.fillText(s.c.name,s.x,s.y);continue;}
+    const match=!q||s.b.name.toLowerCase().includes(q), dim=!match||fade, st=s.b.status;
     const tw=st==='busy'?1+.5*Math.sin(t*4+s.x):st==='recent'?1+.15*Math.sin(t*2+s.y):1;
     ctx.globalAlpha=dim?.12:(st==='idle'?.55:1);
-    const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,(st==='idle'?6:14)*tw); g.addColorStop(0,s.c.color); g.addColorStop(1,'transparent');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,(st==='idle'?6:14)*tw,0,7); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,st==='idle'?1.6:2.6,0,7); ctx.fill();
-    ctx.font='11px system-ui'; ctx.fillStyle='#e5e9f5'; ctx.fillText(s.b.name,s.x,s.y-12); ctx.font='600 12px system-ui';
+    const R=(st==='idle'?6:14)*tw, g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,R); g.addColorStop(0,s.c.color); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,R,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,s===sel?3.5:(st==='idle'?1.6:2.6),0,7); ctx.fill();
+    if(s===sel){ctx.strokeStyle=s.c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.stroke();}
+    const showLbl = s.show || s===sel || (q&&match);
+    if(showLbl && !dim){ ctx.font=(s===sel?'700 ':'')+'11px system-ui'; ctx.fillStyle='#e5e9f5'; ctx.fillText(s.b.name, s.show?s.lx:s.x, s.show?s.ly:s.y-12); }
   }
   ctx.globalAlpha=1; requestAnimationFrame(draw);
 }
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  const s=stars.find(s=>!s.hub&&Math.hypot(s.x-x,s.y-y)<12);
-  if(!s){tip.style.display='none';return;} tip.style.display='block'; tip.style.left=Math.min(x+12,r.width-180)+'px'; tip.style.top=(y+12)+'px';
+const pos=e=>{const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
+const near=(p,rad)=>{let best=null,bd=rad; for(const s of stars){ if(s.hub) continue; const d=Math.hypot(s.x-p.x,s.y-p.y); if(d<bd){bd=d;best=s;} } return best;};
+cv.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const p=pos(e), s=near(p,12);
+  cv.style.cursor=s?'pointer':''; if(!s){tip.style.display='none';return;} tip.style.display='block'; tip.style.left=Math.min(p.x+12,W-200)+'px'; tip.style.top=(p.y+12)+'px';
   tip.innerHTML=`<b>${BotMap.esc(s.b.name)}</b><br>${BotMap.esc(s.c.name)}<br><span class="st ${s.b.status}">${BotMap.LABEL[s.b.status]}</span> · ${BotMap.esc(BotMap.fmtTime(s.b.lastActiveAt))}`;});
+cv.addEventListener('click',e=>{ const s=near(pos(e),touch?26:14); tip.style.display='none';
+  if(s){ sel=s; BotMap.openSheet(s.b,s.c,[],()=>{sel=null;}); } else BotMap.closeSheet(); });
+function chip(id){ focus = focus===id?null:id; BotMap.legend(D,chip,focus); }
 let sig='';
-BotMap.start(d=>{D=d;BotMap.legend(d);BotMap.ticker(d);const s=JSON.stringify(d.bots);if(s!==sig){sig=s;layout();}});
-addEventListener('resize',layout); layout(); requestAnimationFrame(draw);
+BotMap.start(d=>{D=d;BotMap.legend(d,chip,focus);BotMap.ticker(d);const s=JSON.stringify(d.bots);if(s!==sig){sig=s;layout();}});
+let rz; new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(layout,100);}).observe(cv); layout(); requestAnimationFrame(draw);
 })();
 </script></body></html>
