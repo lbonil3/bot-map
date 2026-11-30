@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Map · Luis's bot map</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>🛰️ Luis's bots</h1><nav><a href="./" class="on">Map</a><a href="list.html" >List</a><a href="constellation.html" >Constellation</a></nav>
+<span id="badge" class="badge">…</span><span id="updated" class="meta"></span><input id="q" type="search" placeholder="Search bots…" aria-label="Search bots"></header>
+<div id="legend" class="legend"></div>
+<div id="stage"><svg id="svg" aria-label="Animated bot map"></svg><div id="tip" class="tip"></div></div>
+<div class="ticker"><div id="track" class="track"></div></div>
+<script src="common.js"></script>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('svg'), tip=document.getElementById('tip');
+let D=null, nodes=[], hubs=[], t0=performance.now();
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function build(d){
+  D=d; svg.innerHTML='';
+  const W=svg.clientWidth||800,H=svg.clientHeight||600, cx=W/2, cy=H/2;
+  const defs=el('defs',{}); const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
+  el('feGaussianBlur',{stdDeviation:'3.5',result:'b'},f); const m=el('feMerge',{},f); el('feMergeNode',{in:'b'},m); el('feMergeNode',{in:'SourceGraphic'},m);
+  const cl=d.clusters.filter(c=>d.bots.some(b=>b.cluster===c.id));
+  const R=Math.min(W,H)*(Math.min(W,H)<520?0.3:0.32), small=Math.min(W,H)<520;
+  el('circle',{cx,cy,r:R,fill:'none',stroke:'#1e2a4d','stroke-dasharray':'4 6'});
+  el('circle',{cx,cy,r:small?16:22,fill:'#1e293b',stroke:'#475569'}); el('text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':small?10:12,fill:'#cbd5e1'}).textContent='Luis';
+  hubs=[]; nodes=[];
+  cl.forEach((c,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/cl.length, hx=cx+R*Math.cos(a), hy=cy+R*Math.sin(a);
+    el('line',{x1:cx,y1:cy,x2:hx,y2:hy,stroke:c.color,'stroke-opacity':.25});
+    const g=el('g',{class:'hub'}); el('circle',{cx:hx,cy:hy,r:small?7:9,fill:c.color},g);
+    const off=small?52:72, lx=hx+off*Math.cos(a), ly=hy+off*Math.sin(a)+4; const tx=el('text',{x:lx,y:ly,'text-anchor':Math.abs(Math.cos(a))<.3?'middle':(Math.cos(a)>0?'start':'end'),fill:c.color},g); tx.textContent=c.name; if(small) tx.setAttribute('font-size','10');
+    const bots=d.bots.filter(b=>b.cluster===c.id);
+    bots.forEach((b,j)=>{
+      const orbit=(small?26:38)+(j%2)*(small?8:12), phase=j*2*Math.PI/bots.length;
+      const g=el('g',{class:'node'});
+      const ring=el('circle',{r:9,fill:'none',stroke:c.color,'stroke-width':2,opacity:0},g);
+      const dot=el('circle',{r:b.status==='idle'?4.5:6,fill:c.color,opacity:b.status==='idle'?.45:1,filter:b.status!=='idle'?'url(#glow)':''},g);
+      const lab=el('text',{x:0,y:-10,'text-anchor':'middle'},g); lab.textContent=b.name; if(small) lab.setAttribute('font-size','9');
+      g.addEventListener('pointerenter',e=>{tip.style.display='block';tip.innerHTML=`<b>${BotMap.esc(b.name)}</b><br>${BotMap.esc(c.name)}<br><span class="st ${b.status}">${BotMap.LABEL[b.status]}</span> · ${BotMap.esc(BotMap.fmtTime(b.lastActiveAt))}`;});
+      g.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+12,r.width-180)+'px';tip.style.top=(e.clientY-r.top+12)+'px';});
+      g.addEventListener('pointerleave',()=>tip.style.display='none');
+      nodes.push({b,g,ring,hx,hy,orbit,phase,speed:(b.status==='busy'?0.6:b.status==='recent'?0.25:0.08)*(j%2?-1:1)});
+    });
+  });
+  BotMap.legend(d); BotMap.ticker(d); filter();
+}
+function filter(){const q=BotMap.query(); nodes.forEach(n=>n.g.classList.toggle('dim',!!q&&!n.b.name.toLowerCase().includes(q)));}
+function frame(now){
+  const t=(now-t0)/1000;
+  for(const n of nodes){const a=n.phase+t*n.speed; n.g.setAttribute('transform',`translate(${n.hx+n.orbit*Math.cos(a)},${n.hy+n.orbit*Math.sin(a)})`);
+    if(n.b.status==='busy'){const p=(t*1.2+n.phase)%1; n.ring.setAttribute('r',6+p*12); n.ring.setAttribute('opacity',1-p);} }
+  requestAnimationFrame(frame);
+}
+let sig='';
+BotMap.start(d=>{const s=JSON.stringify([d.bots,d.events]); if(s!==sig){sig=s;build(d);} else filter(); BotMap.ticker(d);});
+addEventListener('resize',()=>D&&build(D)); requestAnimationFrame(frame);
+})();
+</script></body></html>

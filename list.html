@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>List · Luis's bot map</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>🛰️ Luis's bots</h1><nav><a href="./" >Map</a><a href="list.html" class="on">List</a><a href="constellation.html" >Constellation</a></nav>
+<span id="badge" class="badge">…</span><span id="updated" class="meta"></span><input id="q" type="search" placeholder="Search bots…" aria-label="Search bots"></header>
+<div id="legend" class="legend"></div>
+<div id="stage" style="height:auto"></div>
+<script src="common.js"></script>
+<script>
+BotMap.start(d=>{
+  BotMap.legend(d); const q=BotMap.query(), E=BotMap.esc;
+  const order={busy:0,recent:1,idle:2};
+  document.getElementById('stage').innerHTML = d.clusters.map(c=>{
+    const bots=d.bots.filter(b=>b.cluster===c.id && (!q||b.name.toLowerCase().includes(q)))
+      .sort((a,b)=>order[a.status]-order[b.status]||String(b.lastActiveAt).localeCompare(String(a.lastActiveAt)));
+    if(!bots.length) return '';
+    return `<section class="group" style="--c:${c.color}"><h2><i></i>${E(c.name)} <span class="meta">${bots.length}</span></h2><div class="grid">`+
+      bots.map(b=>`<div class="card" style="--c:${c.color}"><div class="n">${E(b.name)}</div><div class="r">${E(c.name)}</div>
+        <div><span class="st ${b.status}">${BotMap.LABEL[b.status]}</span> <span class="meta">· ${E(BotMap.fmtTime(b.lastActiveAt))}${b.lastActiveAt?' ('+E(BotMap.ago(b.lastActiveAt))+')':''}</span></div></div>`).join('')+'</div></section>';
+  }).join('') || '<p class="err">No bots match.</p>';
+});
+</script></body></html>
